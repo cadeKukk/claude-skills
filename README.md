@@ -33,6 +33,23 @@ You can also run it on its own after Claude has written something (`/unslop`) to
 
 It's set to `disable-model-invocation: true`, so Claude never loads it on its own. It runs only when you type it.
 
+### What it changes
+
+The skill lists 31 patterns in seven groups (content, language, style, communication artifacts, filler, jargon and plain speech). A few of its own examples:
+
+| Pattern (rule number in [`SKILL.md`](unslop/SKILL.md)) | Before | After |
+| --- | --- | --- |
+| Fancy ways to say "is" (8) | "serves as", "stands as", "boasts" | "is" or "has" |
+| Filler phrases (23) | "In order to", "Due to the fact that" | "To", "Because" |
+| Filler phrases (23) | "It is important to note that" | deleted |
+| Excessive hedging (24) | "could potentially possibly be argued that it might" | "may" |
+| Vague attributions (5) | "Experts believe" | the named source, or deleted |
+| Active voice (29) | "queries are validated" | "the compiler validates queries" |
+| Em dash overuse (13) | an em dash | a period or a comma |
+| Prefer the plain word (31) | "utilize", "facilitate", "numerous" | "use", "help", "many" |
+
+After the rewrite it asks itself what still makes the text read as AI-written and fixes that too.
+
 ## Make your own
 
 1. Copy the template into your skills folder under a new name. The folder name becomes the command.
@@ -45,6 +62,16 @@ It's set to `disable-model-invocation: true`, so Claude never loads it on its ow
 3. Type `/my-skill` in Claude Code.
 
 Keep the file to the steps you want Claude to follow. Long background reading makes a skill slower and less consistent. The template's comments explain each field, and the [frontmatter reference](https://code.claude.com/docs/en/skills) lists the rest.
+
+## Using these skills outside Claude Code
+
+Both skills use frontmatter fields that only Claude Code reads: `disable-model-invocation` in both, and `argument-hint` in the template. Uploading a skill to claude.ai, the Skills API, and `package_skill.py` from [anthropics/skills](https://github.com/anthropics/skills) accept only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and stop with an error like this on anything else:
+
+```text
+Unexpected key(s) in SKILL.md frontmatter: argument-hint. Allowed properties are: allowed-tools, compatibility, description, license, metadata, name
+```
+
+Delete those lines before uploading. For `unslop`, that also means Claude may load it on its own when the description fits, instead of only when you type it. The [frontmatter reference](https://code.claude.com/docs/en/skills) has the full list of which fields work where.
 
 ## Credits
 

@@ -10,9 +10,11 @@ description: Starter template. Replace this with what your skill does and when t
 # true = only runs when you type /skill-template. Claude never loads it on its own.
 # Use true for skills with side effects (committing, deploying, sending) or ones you
 # want full control over. Delete this line to let Claude pick the skill up automatically.
+# Claude Code only: claude.ai uploads and the Skills API reject this field (see the README).
 disable-model-invocation: true
 
 # Optional: shown in autocomplete to hint at what to type after the command.
+# Claude Code only, like disable-model-invocation above.
 argument-hint: "[what to work on]"
 ---
 
