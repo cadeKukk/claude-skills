@@ -19,19 +19,38 @@ mkdir -p ~/.claude/skills
 cp -R claude-skills/unslop ~/.claude/skills/
 ```
 
-Then type `/` in Claude Code and check that `unslop` shows up in the list. Claude Code picks up new skills without a restart. If you just created the `~/.claude/skills` folder for the first time, run `/reload-skills` once.
+Then type `/` in Claude Code and check that `unslop` shows up in the list. Claude Code watches the skills folders and picks up new skills without a restart. If a new skill doesn't appear, run `/reload-skills`.
+
+## How Claude Code runs a skill
+
+```mermaid
+flowchart TD
+    F["SKILL.md<br/>frontmatter + instructions"] --> M{"disable-model-invocation: true?"}
+    M -- "no" --> D["Claude sees the name and description<br/>in every session"]
+    M -- "yes, like unslop" --> H["Claude doesn't see it<br/>unless your message names it"]
+    D --> A["Claude decides the skill fits<br/>what you asked"]
+    S["You start a message with /name"] --> R
+    P["You write /name after plain text"] --> J["Claude may run it while it answers,<br/>judging from your wording"]
+    A --> R
+    J --> R
+    R["Claude Code reads SKILL.md and puts what you<br/>typed after the name into $ARGUMENTS"] --> C["The instructions enter the conversation as one message<br/>and stay for later turns. The file isn't read again."]
+```
+
+Until a skill runs, it costs at most its name and description. Once it runs, the whole file sits in the conversation, and if the conversation gets compacted, Claude Code keeps at most the first 5,000 tokens of it, so put the steps that matter most near the top.
 
 ## Using unslop
 
-Add `/unslop` to the end of a prompt, the way I did at 7:40 in the video:
+Start a message with `/unslop` and Claude Code runs it right away. Type it on its own after Claude has written something to clean up that text, or paste the text after the name. unslop's file has no `$ARGUMENTS` placeholder, so Claude Code adds whatever follows the name to the end of the instructions as `ARGUMENTS: <your text>`.
+
+In the video (7:40) I put it at the end of a prompt instead:
 
 ```text
 I want you to make a SwiftUI native Apple iOS app that ... like Duolingo. /unslop
 ```
 
-You can also run it on its own after Claude has written something (`/unslop`) to clean up that text.
+Written after plain text, the name doesn't run the skill directly. It gives Claude permission to run it while answering that message, and Claude judges from your wording whether you asked it to. Start the message with `/unslop` when you want it to run for certain.
 
-It's set to `disable-model-invocation: true`, so Claude never loads it on its own. It runs only when you type it.
+It's set to `disable-model-invocation: true`, so Claude never loads it unless your message names it.
 
 ### What it changes
 
