@@ -21,6 +21,23 @@ cp -R claude-skills/unslop ~/.claude/skills/
 
 Then type `/` in Claude Code and check that `unslop` shows up in the list. Claude Code watches the skills folders and picks up new skills without a restart. If a new skill doesn't appear, run `/reload-skills`.
 
+### Update or remove
+
+`cp` makes a separate copy, so a later `git pull` doesn't change the installed skill. From the folder you cloned into, pull and copy again (this overwrites any edits you made to the installed copy):
+
+```sh
+git -C claude-skills pull
+cp -R claude-skills/unslop ~/.claude/skills/
+```
+
+Or link the folder instead of copying it, and `git pull` is enough from then on. Remove the installed copy first if you have one:
+
+```sh
+ln -s "$PWD/claude-skills/unslop" ~/.claude/skills/unslop
+```
+
+To remove the skill, delete `~/.claude/skills/unslop`.
+
 ## How Claude Code runs a skill
 
 ```mermaid
@@ -90,7 +107,18 @@ Both skills use frontmatter fields that only Claude Code reads: `disable-model-i
 Unexpected key(s) in SKILL.md frontmatter: argument-hint. Allowed properties are: allowed-tools, compatibility, description, license, metadata, name
 ```
 
-Delete those lines before uploading. For `unslop`, that also means Claude may load it on its own when the description fits, instead of only when you type it. The [frontmatter reference](https://code.claude.com/docs/en/skills) has the full list of which fields work where.
+Delete those lines before uploading. These commands do it on a copy, so the installed skill keeps them, and zip the result with the skill's folder at the top, which is the [layout claude.ai expects](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills):
+
+```sh
+mkdir -p upload
+cp -R claude-skills/unslop upload/
+sed -e '/^disable-model-invocation:/d' -e '/^argument-hint:/d' claude-skills/unslop/SKILL.md > upload/unslop/SKILL.md
+(cd upload && zip -r unslop.zip unslop)
+```
+
+For your own skill, change `unslop` to its folder name. [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) shows where to upload `upload/unslop.zip` and which setting has to be on.
+
+Without `disable-model-invocation`, Claude may load `unslop` on its own when the description fits, instead of only when you type it. The [frontmatter reference](https://code.claude.com/docs/en/skills) has the full list of which fields work where.
 
 ## Credits
 
